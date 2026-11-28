@@ -58,18 +58,14 @@ def _parse_inv_date(s):
 
 
 def _resolve_customer(inv):
+	"""Match by Customer ID only; customer_name is not unique, so it is never used."""
 	code = (inv.get("customer_code") or "").strip()
-	name = (inv.get("customer_name") or "").strip()
-	if code and frappe.db.has_column("Customer", "custom_customer_code"):
-		c = frappe.db.get_value("Customer", {"custom_customer_code": code}, "name")
-		if c:
-			return c
-	if name:
-		c = frappe.db.get_value("Customer", {"customer_name": name}, "name")
-		if c:
-			return c
-		if frappe.db.exists("Customer", name):
-			return name
+	if not code:
+		return None
+	if frappe.db.exists("Customer", code):
+		return code
+	if frappe.db.has_column("Customer", "custom_customer_code"):
+		return frappe.db.get_value("Customer", {"custom_customer_code": code}, "name")
 	return None
 
 
