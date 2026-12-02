@@ -81,6 +81,16 @@ def _get_sales_tax_template(company):
 			{"company": company, "name": ["like", "Output GST In-state%"]}, "name")
 	)
 
+def _get_company(log):
+	"""Company from the log, else Waves Sync Settings, else ERPNext defaults."""
+	return (
+		log.company
+		or frappe.db.get_single_value("Waves Sync Settings", "default_company")
+		or frappe.defaults.get_user_default("Company")
+		or frappe.db.get_single_value("Global Defaults", "default_company")
+	)
+
+
 def _create_one_invoice(inv, company):
 	invoice_number = (inv.get("invoice_number") or "").strip()
 
@@ -375,10 +385,7 @@ def _run_invoice_creation(log_name):
 	if file_type != "Sales":
 		return
 
-	company = (
-		frappe.get_single("Waves Sync Settings").default_company
-		or frappe.db.get_single_value("Global Defaults", "default_company")
-	)
+	company = _get_company(log)
 
 	created, failed, fail_lines = 0, 0, []
 	for i, inv in enumerate(records):
@@ -420,10 +427,7 @@ def _run_payment_creation(log_name):
 	if file_type != "Collection":
 		return
 
-	company = (
-		frappe.get_single("Waves Sync Settings").default_company
-		or frappe.db.get_single_value("Global Defaults", "default_company")
-	)
+	company = _get_company(log)
 
 	submitted, skipped, messages = 0, 0, []
 	for i, pay in enumerate(records):
@@ -478,10 +482,7 @@ def create_records(log_name):
 
 	records, file_type, _p = _parse_waves_json(_read_file_content(log.file_attachment))
 
-	company = (
-		frappe.get_single("Waves Sync Settings").default_company
-		or frappe.db.get_single_value("Global Defaults", "default_company")
-	)
+	company = _get_company(log)
 	if not company:
 		frappe.throw(_("No company configured."))
 
