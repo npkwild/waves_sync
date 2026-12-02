@@ -89,9 +89,9 @@
   },
   {
    "fieldname": "company",
-   "fieldtype": "Data",
+   "fieldtype": "Link",
    "label": "Company",
-   "read_only": 1
+   "options": "Company"
   },
   {
    "fieldname": "result_section",
